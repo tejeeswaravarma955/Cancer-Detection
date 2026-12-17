@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Patient report{% endblock %}
+{% block content %}
+<section class="page-heading report-heading"><div><div class="eyebrow">PATIENT REPORT · {{ report.patient_code }}</div><h1>{{ report.name }} <span>· {{ report.age }}</span></h1><p>Created {{ report.created_at[:16].replace("T", " ") }} UTC</p></div><a class="button secondary" href="{{ url_for('history') }}">← Patient history</a></section>
+<div class="report-layout">
+  <section class="panel result-panel">
+    <div class="panel-heading compact"><div><div class="eyebrow">ASSESSMENT SUMMARY</div><h2>Image review</h2></div><span class="type-pill">{{ report.selected_type }}</span></div>
+    <div class="medical-image"><img src="{{ url_for('report_image', report_id=report.id) }}" alt="Uploaded medical image for {{ report.name }}"></div>
+    <div class="result-grid">
+      <div class="result-item"><small>MODEL PREDICTION</small><strong>{% if report.model_configured %}{{ report.prediction }}{% else %}AI model not configured{% endif %}</strong></div>
+      <div class="result-item"><small>MODEL CONFIDENCE</small><strong>{% if report.confidence is not none %}{{ "%.1f"|format(report.confidence * 100) }}%{% else %}Not available{% endif %}</strong></div>
+      <div class="result-item"><small>SUSPICIOUS PATTERNS</small><strong>{% if report.suspicious == 1 %}Potentially suspicious{% elif report.suspicious == 0 %}Not flagged by configured model{% else %}Not determined{% endif %}</strong></div>
+      <div class="result-item"><small>RISK CATEGORY</small><strong>{% if report.suspicious == 1 %}Requires professional review{% elif report.suspicious == 0 %}No risk category assigned{% else %}Not determined{% endif %}</strong></div>
+    </div>
+    {% if report.suspicious == 1 %}<div class="suspicious-notice">Your uploaded image shows potentially suspicious patterns. This AI result is not a medical diagnosis. Please consult a qualified oncologist for professional evaluation.</div>{% endif %}
+    {% if not report.model_configured %}<div class="model-unavailable"><span>ⓘ</span><div><strong>AI model is not configured</strong><p>{{ report.model_message or "No compatible trained model is configured." }} This report contains no AI prediction or confidence score.</p></div></div>{% elif report.suspicious is none %}<div class="model-unavailable"><span>ⓘ</span><div><strong>Pattern status is undetermined</strong><p>{{ report.model_message }} The model result is not a medical diagnosis.</p></div></div>{% endif %}
+    <div class="next-steps"><div class="eyebrow">RECOMMENDED NEXT STEPS</div><p>Discuss this image and report with a qualified healthcare professional. Do not make treatment or medication decisions based only on AI output.</p></div>
+  </section>
+  <aside class="side-column">
+    <section class="panel patient-card"><div class="eyebrow">PATIENT INFORMATION</div><h2>{{ report.name }}</h2><div class="patient-data"><span>Patient ID</span><strong>{{ report.patient_code }}</strong><span>Age</span><strong>{{ report.age }}</strong><span>Gender</span><strong>{{ report.gender }}</strong><span>Phone</span><strong>{{ report.phone }}</strong><span>Address</span><strong>{{ report.address }}</strong></div></section>
+    <section class="panel awareness-card"><div class="eyebrow">AWARENESS & PREVENTION</div><h2>{{ report.selected_type }}</h2><div class="awareness-block"><strong>General precautions</strong><p>{{ education.precautions }}</p></div><div class="awareness-block"><strong>Lifestyle recommendations</strong><p>{{ education.lifestyle }}</p></div><div class="awareness-block"><strong>Symptoms awareness</strong><p>{{ education.symptoms }}</p></div><div class="consult-note">This general information is educational and does not replace advice from a healthcare professional.</div></section>
+  </aside>
+</div>
+{% endblock %}

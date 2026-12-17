@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-copy">
+    <div class="eyebrow"><span class="pulse-dot"></span> PRIVATE BY ACCOUNT</div>
+    <h1>Better organized.<br><span>More informed.</span></h1>
+    <p>Create a secure workspace for patient records, image references, and AI-assisted reports.</p>
+    <div class="trust-note"><span>✦</span><div><strong>Private report history</strong><small>Each account can access only its own patients and reports.</small></div></div>
+  </div>
+  <form class="auth-card" method="post">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <div class="eyebrow">GET STARTED</div><h2>Create your account</h2><p class="muted">For authorized healthcare staff.</p>
+    <label>Username<input name="username" autocomplete="username" required minlength="3" maxlength="80"></label>
+    <label>Password<input type="password" name="password" autocomplete="new-password" required minlength="12"><small>Use at least 12 characters.</small></label>
+    <button class="button primary full" type="submit">Create account <span>→</span></button>
+    <p class="auth-switch">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+  </form>
+</section>
+{% endblock %}

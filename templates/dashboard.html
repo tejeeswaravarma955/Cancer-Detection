@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Workspace{% endblock %}
+{% block content %}
+<section class="welcome-row">
+  <div><div class="eyebrow"><span class="pulse-dot"></span> SECURE CLINICAL WORKSPACE</div><h1>Good care starts with <span>good context.</span></h1><p>Register a patient and attach an image to create a private report.</p></div>
+  <div class="welcome-orbit" aria-hidden="true"><div class="orbit-ring"></div><div class="orbit-core">✚</div><span class="orbit-point point-one"></span><span class="orbit-point point-two"></span></div>
+</section>
+<div class="workspace-grid">
+  <section class="panel intake-panel">
+    <div class="panel-heading"><div class="section-icon">✚</div><div><div class="eyebrow">NEW ASSESSMENT</div><h2>Patient registration</h2></div><span class="step-badge">01 / 02</span></div>
+    <form method="post" enctype="multipart/form-data" id="patient-form">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <div class="form-grid">
+        <label class="span-two">Patient name<input name="name" placeholder="Enter patient's full name" required maxlength="120"></label>
+        <label>Age<input type="number" name="age" min="0" max="125" placeholder="e.g. 46" required></label>
+        <label>Gender<select name="gender" required><option value="">Select gender</option><option>Female</option><option>Male</option><option>Non-binary</option><option>Prefer not to say</option></select></label>
+        <label class="span-two">Phone number<input name="phone" type="tel" placeholder="Contact number" required maxlength="40"></label>
+        <label class="span-two">Address<textarea name="address" rows="2" placeholder="Patient address" required maxlength="500"></textarea></label>
+        <label class="span-two">Cancer type<select name="cancer_type" required><option value="">Select cancer type for assessment</option>{% for item in cancer_types %}<option>{{ item }}</option>{% endfor %}</select></label>
+      </div>
+      <div class="upload-zone" id="drop-zone">
+        <input id="image-input" type="file" name="image" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required>
+        <div class="upload-placeholder" id="upload-placeholder"><div class="upload-icon">↑</div><strong>Upload medical image</strong><span>Drag and drop, or <u>browse files</u></span><small>JPG, JPEG, PNG · up to 8 MB</small></div>
+        <div class="preview-wrap hidden" id="preview-wrap"><img id="image-preview" alt="Selected medical image preview"><div class="preview-caption"><span id="image-filename"></span><button type="button" class="remove-image" id="remove-image" aria-label="Remove image">×</button></div></div>
+      </div>
+      <div class="privacy-line"><span>♧</span> Images are stored privately and visible only to your account.</div>
+      <button class="button primary full submit-button" type="submit">Create patient report <span>→</span></button>
+    </form>
+  </section>
+  <aside class="side-column">
+    <section class="model-card"><div class="model-card-top"><span class="model-icon">✧</span><span class="status-chip">MODEL STATUS</span></div><h3>Responsible AI review</h3><p>Predictions are available only when a trained model is configured. No simulated results or confidence scores are shown.</p><div class="model-state"><span class="status-indicator"></span><span>Model configuration checked per image</span></div></section>
+    <section class="panel recent-panel"><div class="panel-heading compact"><div><div class="eyebrow">YOUR WORKSPACE</div><h2>Recent reports</h2></div><a class="subtle-link" href="{{ url_for('history') }}">View all →</a></div>
+      {% if recent %}<div class="report-list">{% for row in recent %}<a class="report-row" href="{{ url_for('report', report_id=row.id) }}"><span class="report-avatar">{{ row.name[:1]|upper }}</span><span class="report-info"><strong>{{ row.name }}</strong><small>{{ row.patient_code }} · {{ row.selected_type }}</small></span><span class="row-arrow">↗</span></a>{% endfor %}</div>
+      {% else %}<div class="empty-state"><span>⌁</span><strong>No reports yet</strong><small>Your patient reports will appear here.</small></div>{% endif %}
+    </section>
+    <div class="disclaimer"><strong>Clinical note</strong><p>AI outputs are not a medical diagnosis. Always consult a qualified oncologist for professional evaluation.</p></div>
+  </aside>
+</div>
+{% endblock %}
